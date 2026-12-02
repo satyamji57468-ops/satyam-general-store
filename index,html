@@ -1,1 +1,374 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satyam General Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#172033}
+header{background:#123d2b;color:white;padding:22px 16px}
+.wrap{max-width:1100px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:800}
+.sub{font-size:13px;color:#d7eadf;margin-top:5px}
+button{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}
+.admin-btn{background:white;color:#123d2b}
+main{max-width:1100px;margin:25px auto;padding:0 15px}
+.intro{margin-bottom:20px}
+h1{font-size:25px;margin:0 0 8px}
+.muted{color:#64748b;font-size:14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input,select{padding:12px;border:1px solid #d7deea;border-radius:9px;font-size:15px;background:white;min-width:0}
+#search{flex:1;min-width:200px}
+#category{width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:white;border:1px solid #e5eaf1;border-radius:14px;padding:17px;box-shadow:0 3px 12px #1020300a}
+.product-name{font-size:18px;font-weight:750;margin-bottom:9px;overflow-wrap:anywhere}
+.price{font-size:22px;font-weight:800;color:#12643f;margin:8px 0}
+.tag{display:inline-block;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;background:#e7f7ed;color:#167342}
+.tag.out{background:#feecec;color:#b42318}
+.tag.limited{background:#fff3d9;color:#946200}
+.card small{color:#64748b}
+.empty{background:white;border-radius:12px;padding:25px;text-align:center;color:#64748b;grid-column:1/-1}
+.panel{background:white;padding:20px;border-radius:14px;margin:20px 0;border:1px solid #e5eaf1}
+.panel h2{margin-top:0;font-size:20px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form-grid input,.form-grid select{width:100%}
+.full{grid-column:1/-1}
+.primary{background:#146c43;color:white}
+.secondary{background:#e9eef5;color:#263449}
+.danger{background:#feecec;color:#b42318}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}
+.notice{padding:12px;border-radius:9px;background:#fff6df;color:#795600;font-size:13px;margin:12px 0}
+footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+@media(max-width:520px){
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ #category{width:100%}
+ .logo{font-size:21px}
+}
+</style>
+</head>
+<body>
 
+<header>
+ <div class="wrap top">
+  <div>
+   <div class="logo">🛒 Satyam General Store</div>
+   <div class="sub">आपकी जरूरत का सामान, एक ही जगह</div>
+  </div>
+  <button class="admin-btn" id="adminToggle">Admin Login</button>
+ </div>
+</header>
+
+<main>
+ <section class="intro">
+  <h1>हमारे दुकान के सामान</h1>
+  <div class="muted">सामान खोजें और उसकी कीमत व उपलब्धता देखें।</div>
+ </section>
+
+ <div class="tools">
+  <input id="search" type="search" placeholder="सामान खोजें...">
+  <select id="category">
+   <option value="">सभी कैटेगरी</option>
+  </select>
+ </div>
+
+ <div id="productGrid" class="grid">
+  <div class="empty">सामान लोड हो रहा है...</div>
+ </div>
+
+ <section id="loginPanel" class="panel hidden">
+  <h2>Admin Login</h2>
+  <p class="muted">दुकान का स्टॉक अपडेट करने के लिए Login करें।</p>
+  <form id="loginForm">
+   <div class="form-grid">
+    <input class="full" id="email" type="email" placeholder="Admin Email" required>
+    <input class="full" id="password" type="password" placeholder="Password" required>
+    <button class="primary full" type="submit">Login करें</button>
+   </div>
+  </form>
+  <p id="loginMessage" class="muted"></p>
+ </section>
+
+ <section id="adminPanel" class="panel hidden">
+  <h2>Admin Dashboard</h2>
+  <p class="muted">यहाँ से दुकान के सामान का स्टॉक अपडेट करें।</p>
+
+  <form id="productForm">
+   <input type="hidden" id="editId">
+   <div class="form-grid">
+    <input id="pName" placeholder="सामान का नाम" required>
+    <input id="pPrice" type="number" min="0" step="1" placeholder="कीमत (₹)" required>
+    <input id="pCategory" placeholder="कैटेगरी जैसे किराना" required>
+    <input id="pStock" type="number" min="0" step="1" placeholder="स्टॉक की संख्या" required>
+    <select id="pStatus" class="full">
+     <option value="Available">Available</option>
+     <option value="Limited">Limited</option>
+     <option value="Out of Stock">Out of Stock</option>
+    </select>
+    <button class="primary" type="submit" id="saveProduct">सामान जोड़ें</button>
+    <button class="secondary" type="button" id="cancelEdit">Cancel</button>
+   </div>
+  </form>
+  <p id="adminMessage" class="muted"></p>
+  <div class="actions">
+   <button class="secondary" id="logoutBtn">Logout</button>
+  </div>
+ </section>
+</main>
+
+<footer>
+ Satyam General Store · धन्यवाद, फिर आइए!
+</footer>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAamM4XaFtrO8nya--u51UCB0k2xiQ6tBg",
+  authDomain: "satyam-general-store.firebaseapp.com",
+  projectId: "satyam-general-store",
+  storageBucket: "satyam-general-store.firebasestorage.app",
+  messagingSenderId: "101635691383",
+  appId: "1:101635691383:web:79d8502f7de20f7e008772"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const productsRef = db.collection("products");
+
+let products = [];
+let isAdmin = false;
+
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message) {
+  $(id).textContent = message;
+}
+
+function statusText(product) {
+  if (Number(product.stock) <= 0 || product.status === "Out of Stock") {
+    return "Out of Stock";
+  }
+  return product.status || "Available";
+}
+
+function renderProducts() {
+  const search = $("search").value.trim().toLowerCase();
+  const category = $("category").value;
+
+  const filtered = products.filter(p => {
+    const name = String(p.name || "").toLowerCase();
+    const cat = String(p.category || "");
+    return name.includes(search) && (!category || cat === category);
+  });
+
+  const grid = $("productGrid");
+  grid.replaceChildren();
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "कोई सामान नहीं मिला।";
+    grid.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(p => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const name = document.createElement("div");
+    name.className = "product-name";
+    name.textContent = p.name || "बिना नाम का सामान";
+
+    const cat = document.createElement("small");
+    cat.textContent = "कैटेगरी: " + (p.category || "अन्य");
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = "₹" + Number(p.price || 0).toLocaleString("en-IN");
+
+    const status = statusText(p);
+    const tag = document.createElement("span");
+    tag.className = "tag" + (status === "Out of Stock" ? " out" : status === "Limited" ? " limited" : "");
+    tag.textContent = status;
+
+    const stock = document.createElement("p");
+    stock.className = "muted";
+    stock.textContent = "स्टॉक: " + Number(p.stock || 0);
+
+    card.append(name, cat, price, tag, stock);
+
+    if (isAdmin) {
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const edit = document.createElement("button");
+      edit.className = "secondary";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", () => editProduct(p));
+
+      const del = document.createElement("button");
+      del.className = "danger";
+      del.textContent = "Delete";
+      del.addEventListener("click", () => deleteProduct(p.id));
+
+      actions.append(edit, del);
+      card.appendChild(actions);
+    }
+
+    grid.appendChild(card);
+  });
+}
+
+function updateCategories() {
+  const select = $("category");
+  const current = select.value;
+  const categories = [...new Set(products.map(p => p.category).filter(Boolean))].sort();
+
+  select.replaceChildren();
+  const all = document.createElement("option");
+  all.value = "";
+  all.textContent = "सभी कैटेगरी";
+  select.appendChild(all);
+
+  categories.forEach(c => {
+    const option = document.createElement("option");
+    option.value = c;
+    option.textContent = c;
+    select.appendChild(option);
+  });
+
+  select.value = categories.includes(current) ? current : "";
+}
+
+productsRef.onSnapshot(snapshot => {
+  products = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  updateCategories();
+  renderProducts();
+}, error => {
+  console.error(error);
+  $("productGrid").textContent = "सामान लोड नहीं हो सका। कृपया बाद में कोशिश करें।";
+});
+
+$("search").addEventListener("input", renderProducts);
+$("category").addEventListener("change", renderProducts);
+
+$("adminToggle").addEventListener("click", () => {
+  if (isAdmin) {
+    $("adminPanel").classList.toggle("hidden");
+  } else {
+    $("loginPanel").classList.toggle("hidden");
+  }
+});
+
+auth.onAuthStateChanged(user => {
+  isAdmin = !!user;
+  $("loginPanel").classList.add("hidden");
+  $("adminPanel").classList.toggle("hidden", !user);
+  $("adminToggle").textContent = user ? "Admin Dashboard" : "Admin Login";
+  renderProducts();
+});
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  showMessage("loginMessage", "Login हो रहा है...");
+  try {
+    await auth.signInWithEmailAndPassword(
+      $("email").value.trim(),
+      $("password").value
+    );
+    $("loginForm").reset();
+    showMessage("loginMessage", "");
+  } catch (error) {
+    showMessage("loginMessage", "Login नहीं हुआ: " + error.message);
+  }
+});
+
+function resetProductForm() {
+  $("productForm").reset();
+  $("editId").value = "";
+  $("saveProduct").textContent = "सामान जोड़ें";
+}
+
+$("cancelEdit").addEventListener("click", resetProductForm);
+
+function editProduct(p) {
+  $("editId").value = p.id;
+  $("pName").value = p.name || "";
+  $("pPrice").value = p.price ?? 0;
+  $("pCategory").value = p.category || "";
+  $("pStock").value = p.stock ?? 0;
+  $("pStatus").value = p.status || "Available";
+  $("saveProduct").textContent = "बदलाव सेव करें";
+  $("adminPanel").scrollIntoView({ behavior: "smooth" });
+}
+
+$("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!auth.currentUser) {
+    showMessage("adminMessage", "पहले Admin Login करें।");
+    return;
+  }
+
+  const name = $("pName").value.trim();
+  const category = $("pCategory").value.trim();
+  const price = Number($("pPrice").value);
+  const stock = Number($("pStock").value);
+  const status = $("pStatus").value;
+
+  if (!name || !category || !Number.isFinite(price) || price < 0 ||
+      !Number.isInteger(stock) || stock < 0) {
+    showMessage("adminMessage", "कृपया सभी जानकारी सही भरें।");
+    return;
+  }
+
+  const data = {
+    name, category, price, stock,
+    status: stock === 0 ? "Out of Stock" : status,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  try {
+    const id = $("editId").value;
+    if (id) {
+      await productsRef.doc(id).update(data);
+      showMessage("adminMessage", "सामान अपडेट हो गया!");
+    } else {
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+      await productsRef.add(data);
+      showMessage("adminMessage", "नया सामान जोड़ दिया गया!");
+    }
+    resetProductForm();
+  } catch (error) {
+    showMessage("adminMessage", "सेव नहीं हुआ: " + error.message);
+  }
+});
+
+async function deleteProduct(id) {
+  if (!auth.currentUser) return;
+  if (!confirm("क्या आप यह सामान हटाना चाहते हैं?")) return;
+
+  try {
+    await productsRef.doc(id).delete();
+    showMessage("adminMessage", "सामान हटा दिया गया।");
+  } catch (error) {
+    showMessage("adminMessage", "Delete नहीं हुआ: " + error.message);
+  }
+}
+
+$("logoutBtn").addEventListener("click", async () => {
+  await auth.signOut();
+  resetProductForm();
+});
+</script>
+</body>
+</html>
